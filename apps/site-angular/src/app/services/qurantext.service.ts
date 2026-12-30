@@ -44,6 +44,7 @@ interface LineInfo {
 export interface SurahOutline {
   name: string;
   pageIndex: number;
+  endPageIndex: number;
   lineIndex: number;
 }
 
@@ -85,7 +86,12 @@ export class QuranTextService {
         };
         pageInfo.push(lineInfo);
         if (lineInfo.lineType === LineType.Sura) {
-          this.outline.push({ name: line, pageIndex, lineIndex });
+          this.outline.push({ name: line, pageIndex, endPageIndex: pageIndex, lineIndex });
+        } else {
+          const currentSurah = this.outline[this.outline.length - 1];
+          if (currentSurah) {
+            currentSurah.endPageIndex = pageIndex;
+          }
         }
         return line;
       });

@@ -18,6 +18,12 @@ export class MushafSidebarComponent {
     return SURAH_NAMES[index];
   }
 
+  pageRangeLabel(item: SurahOutline): string {
+    const start = item.pageIndex + 1;
+    const end = item.endPageIndex + 1;
+    return start === end ? `p. ${start}` : `p. ${start}–${end}`;
+  }
+
   select(item: SurahOutline): void {
     this.outlineSelected.emit(item);
   }

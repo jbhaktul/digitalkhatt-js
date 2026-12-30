@@ -18,7 +18,7 @@
       </span>
       <span class="surah-meta">
         <span class="surah-arabic" lang="ar" dir="rtl" [style.font-family]="fontFamily">{{item.name}}</span>
-        <span class="surah-page" dir="ltr">p. {{item.pageIndex + 1}}</span>
+        <span class="surah-page" dir="ltr">{{pageRangeLabel(item)}}</span>
       </span>
     </button>
   </div>
