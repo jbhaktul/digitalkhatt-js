@@ -10,11 +10,11 @@
 .pagenumber-box {
   position: absolute;
   min-width: 35px;
-  border-left: solid 1px #ccc;
-  border-top: solid 1px #ccc;
-  border-bottom: solid 1px #ccc;
-  color: rgba(0, 0, 0, 0.87);
-  background: rgba(240, 240, 240, 0.80);
+  border-left: solid 1px var(--mq-badge-border);
+  border-top: solid 1px var(--mq-badge-border);
+  border-bottom: solid 1px var(--mq-badge-border);
+  color: var(--mq-badge-fg);
+  background: var(--mq-badge-bg);
   cursor: pointer;
   display: inline-flex;
   justify-content: center;

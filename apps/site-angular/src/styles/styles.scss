@@ -1,51 +1,80 @@
-
 @use '@angular/material' as mat;
 
 html, body {
   height: 100%;
 }
 
+:root {
+  --mq-bg-app: #eceef1;
+  --mq-bg-page: #ffffff;
+  --mq-page-divider: #d8dce2;
+  --mq-ink: #111111;
+  --mq-toolbar-bg: #f7f8fa;
+  --mq-toolbar-border: rgba(0, 0, 0, 0.10);
+  --mq-toolbar-fg: #1a1d21;
+  --mq-toolbar-muted: #5a6570;
+  --mq-control-bg: #ffffff;
+  --mq-control-border: rgba(0, 0, 0, 0.18);
+  --mq-control-hover: rgba(22, 91, 97, 0.08);
+  --mq-accent: #165b61;
+  --mq-accent-soft: rgba(22, 91, 97, 0.10);
+  --mq-sidebar-bg: #ffffff;
+  --mq-sidebar-header-bg: #f7f8fa;
+  --mq-sidebar-border: rgba(0, 0, 0, 0.08);
+  --mq-sidebar-text: #1a1b1f;
+  --mq-sidebar-subtext: #5a6570;
+  --mq-sidebar-arabic: #111111;
+  --mq-badge-bg: rgba(244, 246, 248, 0.92);
+  --mq-badge-fg: rgba(0, 0, 0, 0.87);
+  --mq-badge-border: #cccccc;
+  @include mat.toolbar-overrides(( standard-height: 48px, mobile-height: 48px ));
+}
+
+:root.dark-theme {
+  color-scheme: dark;
+  --mq-bg-app: #0d1014;
+  --mq-bg-page: #15191f;
+  --mq-page-divider: #262c36;
+  --mq-ink: #eef1f5;
+  --mq-toolbar-bg: #1b2028;
+  --mq-toolbar-border: rgba(255, 255, 255, 0.10);
+  --mq-toolbar-fg: #e6ebf2;
+  --mq-toolbar-muted: #9aa5b4;
+  --mq-control-bg: #252c37;
+  --mq-control-border: rgba(255, 255, 255, 0.18);
+  --mq-control-hover: rgba(94, 194, 220, 0.14);
+  --mq-accent: #5ec2dc;
+  --mq-accent-soft: rgba(94, 194, 220, 0.16);
+  --mq-sidebar-bg: #171c23;
+  --mq-sidebar-header-bg: #1e242d;
+  --mq-sidebar-border: rgba(255, 255, 255, 0.08);
+  --mq-sidebar-text: #edf0f5;
+  --mq-sidebar-subtext: #9aa5b4;
+  --mq-sidebar-arabic: #eef1f5;
+  --mq-badge-bg: rgba(27, 32, 40, 0.92);
+  --mq-badge-fg: #e6ebf2;
+  --mq-badge-border: rgba(255, 255, 255, 0.18);
+}
 
 body {
   width: 100%;
   position: relative;
   margin: 0;
+  background-color: var(--mq-bg-app);
+  color: var(--mq-toolbar-fg);
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   @include mat.theme(( color: ( theme-type: light, primary: mat.$azure-palette, tertiary: mat.$blue-palette, ), typography: Roboto, density: 0, ));
 }
 
-:root {
-  @include mat.toolbar-overrides(( standard-height: 48px,mobile-height: 48px ));
+html.dark-theme body,
+body.dark-theme {
+  @include mat.theme(( color: ( theme-type: dark, primary: mat.$azure-palette, tertiary: mat.$blue-palette, ), typography: Roboto, density: 0, ));
 }
-
 
 .menicon {
-  @include mat.icon-overrides(( color: var(--mat-sys-on-primary-container) ));
-}
-
-.toolbarbutton {
-  text-transform: uppercase;
-}
-
-.quran-toolbar-row .backbutton {
-  margin: 0 8px 0 0;
-  padding: 0;
-}
-
-@font-face {
-  font-family: oldmadina;
-  font-style: normal;
-  src: url('../assets/fonts/oldmadina.woff2') format('woff2'), url(../assets/fonts/oldmadina.otf) format("opentype");
-  font-display: block;
-}
-
-@font-face {
-  font-family: indopak;
-  font-style: normal;
-  src: url(../assets/fonts/hb/indopak.otf) format("opentype");
-  font-display: block;
+  color: var(--mq-toolbar-fg);
 }
 
 @font-face {
@@ -53,21 +82,5 @@ body {
   font-style: normal;
   font-weight: 400 700;
   src: url('../assets/fonts/opentype/DigitalKhattNewMadina-VF.woff2') format('woff2');
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'DigitalKhatt Old Madina';
-  font-style: normal;
-  font-weight: 400 700;
-  src: url('../assets/fonts/opentype/DigitalKhattOldMadina-VF.woff2') format('woff2');
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'DigitalKhatt IndoPak';
-  font-style: normal;
-  font-weight: 400 700;
-  src: url('../assets/fonts/opentype/DigitalKhattIndoPak-VF.woff2') format('woff2');
   font-display: block;
 }

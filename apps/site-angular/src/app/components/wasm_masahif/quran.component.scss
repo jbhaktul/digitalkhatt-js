@@ -1,18 +1,7 @@
 @use './layout';
 
-$mediumgray: #6E6E6E;
-$darkgray: #444444;
-
-:host.oldmadina {
-  font-family: 'DigitalKhatt Old Madina';
-}
-
 :host.newmadina {
   font-family: 'DigitalKhatt New Madina';
-}
-
-:host.indopak {
-  font-family: 'DigitalKhatt IndoPak';
 }
 
 :host {
@@ -34,15 +23,10 @@ $darkgray: #444444;
   overflow-x: hidden;
 }
 
-// On narrow (phone-width) screens the toolbar's buttons/select/slider all
-// have hard pixel widths (see .pagenumber/mat-select/.small-icon-button
-// below), so they can't flex-shrink to fit -- the row genuinely overflows.
-// Without an overflow-x of its own, that overflow used to bleed out into
-// .qurancontainer/body, making the *whole page* (mushaf included) scroll
-// horizontally right along with the toolbar. Giving the toolbar its own
-// horizontal scroll container keeps that scroll contained to the toolbar,
-// the same treatment #viewerContainer gets for the mushaf pages themselves.
 mat-toolbar {
+  background-color: var(--mq-toolbar-bg);
+  color: var(--mq-toolbar-fg);
+  border-bottom: 1px solid var(--mq-toolbar-border);
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -52,6 +36,61 @@ mat-toolbar {
 
   &::-webkit-scrollbar {
     display: none;
+  }
+
+  button[mat-icon-button] {
+    color: var(--mq-toolbar-fg);
+  }
+}
+
+.sidenav-container {
+  background-color: var(--mq-bg-app);
+}
+
+.page-nav-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  color: var(--mq-toolbar-fg);
+}
+
+.page-nav-buttons {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-right: 12px;
+}
+
+.page-total {
+  padding-right: 5px;
+  color: var(--mq-toolbar-muted);
+}
+
+.rightnav-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  color: var(--mq-toolbar-fg);
+}
+
+mat-toolbar button[mat-icon-button].tajweed-toggle {
+  color: var(--mq-toolbar-muted);
+  opacity: 0.7;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+
+  &:hover {
+    opacity: 1;
+    background-color: var(--mq-control-hover);
+  }
+
+  &.tajweed-active {
+    opacity: 1;
+    color: var(--mq-accent);
+    background-color: var(--mq-accent-soft);
+    box-shadow: inset 0 0 0 1.5px var(--mq-accent);
   }
 }
 
@@ -68,78 +107,33 @@ mat-toolbar {
   left: 0;
   top: 0;
   outline: none;
-  background-color: #999999; /*#999999;*/ /*#eee ;*/
-  -webkit-transition-duration: 200ms;
-  -webkit-transition-timing-function: ease;
+  background-color: var(--mq-bg-app);
   transition-duration: 200ms;
   transition-timing-function: ease;
   touch-action: pan-x pan-y;
-}
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 
-@media (hover : hover) {
-  #viewerContainer::-webkit-scrollbar {
-    height: 6px;
-    width: 8px;
-  }
-
-  #viewerContainer::-webkit-scrollbar-track {
-    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
-    background-color: white;
-  }
-
-  #viewerContainer::-webkit-scrollbar-thumb {
-    background-color: $mediumgray;
-    outline: 1px solid slategrey;
-  }
-
-  #viewerContainer {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  #viewerContainer::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     display: none;
   }
 }
-
-@media (hover: none) {
-  #viewerContainer {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  #viewerContainer::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-html[dir='ltr'] #viewerContainer {
-  box-shadow: inset 1px 0 0 hsla(0,0%,100%,.05);
-}
-
-html[dir='rtl'] #viewerContainer {
-  box-shadow: inset -1px 0 0 hsla(0,0%,100%,.05);
-}
-
 
 :host .page {
   direction: ltr;
   margin: 0 auto 0 auto;
   position: relative;
   overflow: visible;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2px solid var(--mq-page-divider);
   background-clip: content-box;
-  background-color: white;
+  background-color: var(--mq-bg-page);
   box-sizing: border-box;
+
   canvas {
     display: block;
     padding: 0;
     margin: 0;
   }
-}
-
-:host .page canvas[hidden] {
-  display: none !important;
 }
 
 :host ::ng-deep .text-sheet {
@@ -150,15 +144,13 @@ html[dir='rtl'] #viewerContainer {
   box-sizing: border-box;
   text-align: center;
   line-height: 0;
-  color: black;
+  color: var(--mq-ink);
 
   > div, > h2 {
     min-height: var(--pitch);
     align-content: center;
   }
 
-  // A separately drawn line has a transparent margin for marks. Let that
-  // margin overlap the next row instead of adding it to the page height.
   &.original-lines:not(.plain-text) {
     > div, > h2 {
       height: var(--pitch);
@@ -185,37 +177,24 @@ html[dir='rtl'] #viewerContainer {
   }
 }
 
-:host .hidden {
+:host.dark-theme ::ng-deep .text-sheet > h2 {
+  background-image: url(../../../assets/ayaframe-dark.svg);
+}
+
+:host [hidden] {
   display: none !important;
-}
-
-:host  [hidden] {
-  display: none !important;
-}
-
-
-
-:host ::ng-deep .loadingIcon {
-  position: absolute;
-  display: block;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  background: url('images/loading-icon.gif') center no-repeat;
-}
-
-:host ::ng-deep .loadingIcon.notVisible {
-  background: none;
 }
 
 .small-icon-button {
-  width: 24px !important;
-  height: 24px !important;
-  line-height: 24px !important;
-  /*TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
-  ::ng-deep .mat-button-wrapper {
-    padding: 0px 0 !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+  background-color: var(--mq-control-bg) !important;
+  color: var(--mq-toolbar-fg) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+
+  &:disabled {
+    opacity: 0.4;
   }
 
   .mat-icon {
@@ -230,30 +209,16 @@ html[dir='rtl'] #viewerContainer {
 }
 
 .mat-toolbar .mat-mdc-input-element {
-  color: black !important;
+  color: var(--mq-toolbar-fg) !important;
+  caret-color: var(--mq-accent) !important;
 }
 
-.layout-choice {
-  display: inline-flex;
-  flex-shrink: 0;
-  margin-right: 12px;
-  padding: 3px;
-  border-radius: 20px;
-  background: rgba(0, 0, 0, .08);
+.pagenumber ::ng-deep .mdc-text-field--filled:not(.mdc-text-field--disabled) {
+  background-color: var(--mq-control-bg);
+}
 
-  button {
-    cursor: pointer;
-    border: 0;
-    border-radius: 17px;
-    background: transparent;
-    padding: 0 12px;
-    font: 500 13px/32px Roboto, sans-serif;
-    color: #333;
-  }
-
-  button:hover { background: rgba(255, 255, 255, .6); }
-  button[aria-pressed="true"] { background: #165b61; color: white; }
-  button:focus-visible { outline: 2px solid #111; outline-offset: 1px; }
+.pagenumber ::ng-deep .mdc-line-ripple::before {
+  border-bottom-color: var(--mq-control-border);
 }
 
 .leftnav {
@@ -277,11 +242,6 @@ html[dir='rtl'] #viewerContainer {
   align-items: center;
 }
 
-::ng-deep .mypanelclass {
-  margin-top: 25px !important;
-  max-height: 350px !important;
-}
-
 .imgcenter {
   display: block;
   margin-left: auto;
@@ -291,5 +251,8 @@ html[dir='rtl'] #viewerContainer {
 }
 
 .sidenav {
-  width: 180px;
+  width: 340px;
+  max-width: 88vw;
+  background-color: var(--mq-sidebar-bg);
+  color: var(--mq-sidebar-text);
 }

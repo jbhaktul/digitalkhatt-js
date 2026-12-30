@@ -1,11 +1,25 @@
-<div style="width: 100%; padding: 0px; box-sizing: border-box; display: flex; flex-direction: column; height: 100%;">
-  <mat-card appearance="outlined" style="overflow: auto; " mat-elevation-z8>
+<div class="sidebar-shell">
+  <div class="sidebar-header">
+    <span class="sidebar-title">Surahs</span>
+    <span class="sidebar-count">{{outline.length}}</span>
+  </div>
 
-    <div *ngFor="let item of outline">
-      <button mat-button type="button" (click)="select(item)" lang="ar" dir="rtl" class="surah"
-              [style.font-family]="fontFamily">{{item.name}}</button>
-    </div>
-
-  </mat-card>
-
+  <div class="surah-list" role="list">
+    <button
+      *ngFor="let item of outline; let i = index"
+      type="button"
+      class="surah-item"
+      role="listitem"
+      (click)="select(item)">
+      <span class="surah-number">{{surahInfo(i)?.number ?? (i + 1)}}</span>
+      <span class="surah-english" dir="ltr">
+        <span class="surah-transliteration">{{surahInfo(i)?.transliteration}}</span>
+        <span class="surah-translation">{{surahInfo(i)?.translation}}</span>
+      </span>
+      <span class="surah-meta">
+        <span class="surah-arabic" lang="ar" dir="rtl" [style.font-family]="fontFamily">{{item.name}}</span>
+        <span class="surah-page" dir="ltr">p. {{item.pageIndex + 1}}</span>
+      </span>
+    </button>
+  </div>
 </div>

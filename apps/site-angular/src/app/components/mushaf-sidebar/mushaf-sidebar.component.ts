@@ -1,21 +1,24 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { commonModules } from '../../app.config';
-import { MushafLayoutType } from '../../services/qurantext.service';
-import { OPENTYPE_FONT_FAMILIES } from '../../services/opentype-fonts';
+import { SURAH_NAMES, SurahNameInfo } from '../../services/navigation/surah-names';
+import { SurahOutline } from '../../services/qurantext.service';
 
-// Shared surah outline for the Mushaf readers.
 @Component({
   selector: 'app-mushaf-sidebar',
   templateUrl: './mushaf-sidebar.component.html',
   styleUrls: ['./mushaf-sidebar.component.scss'],
-  imports: [...commonModules]
+  imports: [CommonModule],
 })
 export class MushafSidebarComponent {
-  @Input() outline: any[] = [];
-  @Input() fontFamily = OPENTYPE_FONT_FAMILIES[MushafLayoutType.NewMadinah];
-  @Output() outlineSelected = new EventEmitter<any>();
+  @Input() outline: SurahOutline[] = [];
+  @Input() fontFamily = 'DigitalKhatt New Madina';
+  @Output() outlineSelected = new EventEmitter<SurahOutline>();
 
-  select(item: any) {
+  surahInfo(index: number): SurahNameInfo | undefined {
+    return SURAH_NAMES[index];
+  }
+
+  select(item: SurahOutline): void {
     this.outlineSelected.emit(item);
   }
 }

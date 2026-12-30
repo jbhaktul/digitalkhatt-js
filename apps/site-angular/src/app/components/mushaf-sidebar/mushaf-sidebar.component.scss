@@ -1,5 +1,129 @@
-.surah {
+:host {
+  display: block;
+  height: 100%;
+  background: var(--mq-sidebar-bg);
+  color: var(--mq-sidebar-text);
+}
+
+.sidebar-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   width: 100%;
+  box-sizing: border-box;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mq-sidebar-border);
+  background: var(--mq-sidebar-header-bg);
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--mq-accent);
+}
+
+.sidebar-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mq-sidebar-subtext);
+}
+
+.surah-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: var(--mq-sidebar-subtext) transparent;
+}
+
+.surah-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--mq-sidebar-border);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  box-sizing: border-box;
+  color: var(--mq-sidebar-text);
+  transition: background-color 120ms ease;
+
+  &:hover {
+    background-color: var(--mq-control-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mq-accent);
+    outline-offset: -2px;
+  }
+}
+
+.surah-number {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--mq-accent-soft);
+  color: var(--mq-accent);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.surah-english {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+.surah-transliteration {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--mq-sidebar-text);
+  overflow-wrap: break-word;
+}
+
+.surah-translation {
+  font-size: 11.5px;
+  color: var(--mq-sidebar-subtext);
+  overflow-wrap: break-word;
+}
+
+.surah-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.surah-arabic {
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--mq-sidebar-arabic);
   text-align: right;
-  font-size: larger;
+  white-space: nowrap;
+}
+
+.surah-page {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--mq-sidebar-subtext);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

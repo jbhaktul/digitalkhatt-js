@@ -1,4 +1,4 @@
-name: Deploy dk-text previews
+name: Build and deploy Medina Quran
 
 on:
   push:
@@ -28,18 +28,18 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/site-angular/package-lock.json
-      - name: Test the component and the offline npm archive
+      - name: Test the dk-text runtime component
         working-directory: packages/text-component
         run: npm test
-      - name: Install the reader dependencies
+      - name: Install reader dependencies
         working-directory: apps/site-angular
         run: npm ci --legacy-peer-deps --no-audit --no-fund
-      - name: Build the previews and verify the Madina quotations
+      - name: Build the Medina Quran Mushaf app
         working-directory: apps/site-angular
-        run: npm run build:pages
+        run: npm run build
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: apps/site-angular/dist/pages
+          path: apps/site-angular/dist/mushaf
 
   deploy:
     if: github.ref == 'refs/heads/main'

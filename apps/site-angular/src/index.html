@@ -1,39 +1,24 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>DigitalKhatt</title>
-  <meta name="Description" content="DigitalKhatt is an advanced Arabic typesetter which justifies text dynamically using a Metafont-designed parametric font featuring curvilinear expansion of letters.">
   <base href="/">
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <link rel="icon" type="image/x-icon" href="favicon.png">
-  <link rel="resource" type="application/l10n" href="locale/locale.properties">
+  <title>Medina Quran</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read the Holy Quran in the Medina Mushaf (Original V4 layout).">
+  <link rel="icon" href="favicon.png">
   <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">  
-  <!-- Retain the published download URL for the original font. -->
-  <style>
-    @font-face {
-      font-family: digitalkhatt;
-      font-style: normal;
-      src: url('assets/fonts/digitalkhatt.otf') format('opentype');
-      font-display: block;
-    }
-  </style>
-  <link rel="apple-touch-icon" sizes="72x72" href="assets/icons/appleicon-72x72.png">
-  <link rel="apple-touch-icon" sizes="96x96" href="assets/icons/appleicon-96x96.png">
-  <link rel="apple-touch-icon" sizes="128x128" href="assets/icons/appleicon-128x128.png">
-  <link rel="apple-touch-icon" sizes="144x144" href="assets/icons/appleicon-144x144.png">
-  <meta name="theme-color" content="#FFFFFF">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script>
+    try {
+      if (localStorage.getItem('medina-quran-theme') === 'dark') {
+        document.documentElement.classList.add('dark-theme');
+      }
+    } catch {}
+  </script>
 </head>
 <body>
-  <app-root class="mat-typography">
-    <div>
-      <img style="margin: 0 auto;width: 10%;display: block;padding-top:100px;" src="assets/digitalkhatt-logo.svg" alt="Quran">
-      <div style="margin: 0 auto;display: block;text-align:center;margin-top:10px;"><strong>Loading ...</strong></div>
-    </div>
-  </app-root>
-  <noscript>Please enable JavaScript to continue using this application.</noscript>
+  <app-root class="mat-typography">Loading Medina Quran…</app-root>
+  <noscript>Please enable JavaScript to use the Medina Quran reader.</noscript>
 </body>
 </html>
-
