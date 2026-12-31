@@ -71,12 +71,6 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<TextPageView
       this.destroyed = true;
     });
 
-    const page = Number(route.snapshot.queryParams['page']);
-    if (Number.isInteger(page) && page >= 1 && page <= this.totalPages) {
-      this.currentPageNumber = page;
-    }
-    this.currentPageNumber = Math.max(1, Math.min(this.currentPageNumber, this.totalPages));
-
     const userAgent = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
     const isAndroid = /Android/.test(userAgent);
     const isIOS = /\b(iPad|iPhone|iPod)(?=;)/.test(userAgent);
@@ -214,7 +208,9 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<TextPageView
   }
 
   protected override pageTop(index: number): number {
-    return this.views[index] ? this.views[index].div.offsetTop : super.pageTop(index);
+    if (!this.views[index]) return super.pageTop(index);
+    const top = this.views[index].div.offsetTop;
+    return index > 0 && top === 0 ? super.pageTop(index) : top;
   }
 
   protected override pageAt(y: number): number {

@@ -90,11 +90,15 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
   outline: SurahOutline[] = [];
 
   protected static readonly DEFAULT_SCALE = 15 / 1000;
+  private static readonly PAGE_STORAGE_KEY = 'medina-quran-page';
+  private static readonly LEGACY_PAGE_STORAGE_KEY = 'lastPageNumber';
   pageSize: { width: number; height: number; marginWidth: number };
   defaultFontSize: number;
 
   totalPages: number;
   currentPageNumber: number;
+  private initialPageReady = false;
+  private lastSyncedPage: number | null = null;
   scrollState = { right: true, down: true, lastX: 0, lastY: 0 };
 
   @ViewChildren('page') pageElements!: QueryList<ElementRef>;
@@ -122,19 +126,58 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
     this.pageSize = { width: pageWidth * unit, height: pageHeight * unit, marginWidth: leftMargin * unit };
     this.defaultFontSize = 1000 * unit;
 
-    let lastPageNumber = 1;
-    try {
-      lastPageNumber = parseInt(localStorage.getItem('lastPageNumber') ?? '', 10) || 1;
-    } catch {}
-
-    this.form = new UntypedFormGroup({
-      currentPageNumber: new UntypedFormControl(lastPageNumber, [Validators.required]),
-    });
-
-    this.currentPageNumber = lastPageNumber;
     this.totalPages = this.quranTextService.nbPages;
     this.pages = new Array(this.totalPages);
     this.itemSize = this.pageSize.height;
+
+    const initialPage = this.resolveInitialPage(route);
+    this.currentPageNumber = initialPage;
+    this.form = new UntypedFormGroup({
+      currentPageNumber: new UntypedFormControl(initialPage, [Validators.required]),
+    });
+  }
+
+  private resolveInitialPage(route: ActivatedRoute): number {
+    const rawQueryPage = route.snapshot.queryParams['page'];
+    if (rawQueryPage !== undefined && rawQueryPage !== null && String(rawQueryPage).trim() !== '') {
+      const queryPage = Number(rawQueryPage);
+      if (Number.isInteger(queryPage) && queryPage >= 1 && queryPage <= this.totalPages) {
+        return queryPage;
+      }
+    }
+
+    try {
+      const saved = localStorage.getItem(BaseMushafViewerComponent.PAGE_STORAGE_KEY)
+        ?? localStorage.getItem(BaseMushafViewerComponent.LEGACY_PAGE_STORAGE_KEY);
+      if (saved !== null && saved.trim() !== '') {
+        const parsed = Number(saved);
+        if (Number.isInteger(parsed) && parsed >= 1 && parsed <= this.totalPages) {
+          return parsed;
+        }
+      }
+    } catch {}
+
+    return 1;
+  }
+
+  protected syncPageState(page: number): void {
+    if (!Number.isInteger(page) || page < 1 || page > this.totalPages) return;
+    if (this.lastSyncedPage === page) return;
+    this.lastSyncedPage = page;
+
+    try {
+      localStorage.setItem(BaseMushafViewerComponent.PAGE_STORAGE_KEY, String(page));
+    } catch {}
+
+    if (typeof window !== 'undefined' && typeof window.history?.replaceState === 'function') {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('page') !== String(page)) {
+          url.searchParams.set('page', String(page));
+          window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+        }
+      } catch {}
+    }
   }
 
   abstract ngAfterViewInit(): void;
@@ -155,6 +198,22 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
       this.views[index] = this.createPageView(page.nativeElement, index);
     });
 
+    this.outline = this.quranTextService.outline;
+
+    const layoutChanges = this.breakpointObserver.observe([
+      '(orientation: portrait)',
+      '(orientation: landscape)',
+    ]);
+
+    const layoutSub = layoutChanges.subscribe(() => {
+      this.fitPageWidth();
+    });
+
+    // Scroll to the requested/restored initial page before activating scroll-driven
+    // persistence so startup scrollTop === 0 can never overwrite localStorage or ?page=.
+    this.setPage(this.currentPageNumber);
+    this.initialPageReady = true;
+
     this.scrollState = {
       right: true,
       down: true,
@@ -165,19 +224,7 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
     this.scrollingSubscription = this.firstMyCustomDirective.elementScrolled()
       .pipe(startWith(null!), auditTime(0, animationFrameScheduler))
       .subscribe(() => this.scrollUpdated());
-
-    this.outline = this.quranTextService.outline;
-
-    const layoutChanges = this.breakpointObserver.observe([
-      '(orientation: portrait)',
-      '(orientation: landscape)',
-    ]);
-
-    this.scrollingSubscription.add(layoutChanges.subscribe(() => {
-      this.fitPageWidth();
-    }));
-
-    this.setPage(this.currentPageNumber);
+    this.scrollingSubscription.add(layoutSub);
   }
 
   trackByIndex(index: number): number {
@@ -215,12 +262,11 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
   }
 
   setPage(pageNumber: number): void {
-    const offset = this.pageTop(pageNumber - 1);
-    this.currentPageNumber = pageNumber;
+    const clamped = Math.max(1, Math.min(pageNumber, this.totalPages));
+    const offset = this.pageTop(clamped - 1);
+    this.currentPageNumber = clamped;
     this.form.controls['currentPageNumber'].setValue(this.currentPageNumber);
-    try {
-      localStorage.setItem('lastPageNumber', String(this.currentPageNumber));
-    } catch {}
+    this.syncPageState(this.currentPageNumber);
     this.firstMyCustomDirective.scrollTo({ top: offset });
   }
 
@@ -263,12 +309,16 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
     this.buffer.resize(newCacheSize, visible.views);
     this.forceRendering(visible);
 
+    const nextPage = visible.views[0].id;
     this.ngZone.run(() => {
-      this.currentPageNumber = visible.views[0].id;
+      this.currentPageNumber = nextPage;
       this.form.controls['currentPageNumber'].setValue(this.currentPageNumber);
       this.visibleViews = visible;
       this.loaded = true;
     });
+    if (this.initialPageReady) {
+      this.syncPageState(nextPage);
+    }
   }
 
   setOutline(outline: SurahOutline): void {
@@ -276,9 +326,7 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
     const offset = this.pageTop(outline.pageIndex) + y;
     this.currentPageNumber = outline.pageIndex + 1;
     this.form.controls['currentPageNumber'].setValue(this.currentPageNumber);
-    try {
-      localStorage.setItem('lastPageNumber', String(this.currentPageNumber));
-    } catch {}
+    this.syncPageState(this.currentPageNumber);
     this.firstMyCustomDirective.scrollTo({ top: offset });
   }
 
